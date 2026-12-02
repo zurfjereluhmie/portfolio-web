@@ -15,8 +15,8 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test": "playwright test",
-    "test:ui": "playwright test --ui",
+    "test": "nuxt generate && playwright test",
+    "test:ui": "nuxt generate && playwright test --ui",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"{components,pages,plugins,middleware,layouts,composables,assets,tests}/**/*.{js,jsx,ts,tsx,vue,html,css,scss,json,md}\"",
@@ -47,6 +47,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
     "prettier": "^3.9.6",
+    "serve": "^14.2.8",
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {

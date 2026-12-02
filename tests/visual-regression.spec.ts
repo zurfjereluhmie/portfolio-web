@@ -84,7 +84,7 @@ test.describe("visual regression", () => {
         "Skipped due to layout instability in code block rendering",
       );
       await page.goto(url);
-      await page.waitForLoadState("networkidle");
+      await page.waitForLoadState("load");
 
       // Wait for all images to finish decoding so they don't reflow between
       // the two consecutive screenshots toHaveScreenshot takes internally.
