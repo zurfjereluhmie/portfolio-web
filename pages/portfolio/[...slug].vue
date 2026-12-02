@@ -33,7 +33,7 @@ useSeoMeta({
   <main>
     <div class="mt-6 px-6 flex flex-col items-center relative">
       <AppBreadcrumb max-width="65ch" />
-      <article class="prose">
+      <article class="prose w-full min-w-0">
         <div
           class="not-prose mb-8 grid w-full min-h-[140px] place-items-center rounded-lg"
         >
