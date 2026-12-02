@@ -12,6 +12,16 @@ updates:
     cooldown:
       default-days: 7
     target-branch: "dev"
+    groups:
+      intlify:
+        # @nuxtjs/i18n aliases these packages to the project root, so their
+        # versions must always move in lockstep.
+        patterns:
+          - "@intlify/*"
+      minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
