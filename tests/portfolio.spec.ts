@@ -10,6 +10,25 @@ test("has title", async ({ page }) => {
   await expect(page).toHaveTitle("Portfolio | Jérémie Zurflüh");
 });
 
+test("project cards render their images", async ({ page }) => {
+  const images = page.locator(".app-card img");
+  const count = await images.count();
+  expect(count).toBeGreaterThan(0);
+
+  for (let i = 0; i < count; i++) {
+    const image = images.nth(i);
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        image.evaluate(
+          (element: HTMLImageElement) =>
+            element.complete && element.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
+  }
+});
+
 test.describe("portfolio", () => {
   test.skip("check all article links", async ({ page }) => {
     const links = await page.locator(".app-card").all();
