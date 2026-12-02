@@ -29,6 +29,29 @@ test("project cards render their images", async ({ page }) => {
   }
 });
 
+test.describe("mobile", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("detail pages do not scroll horizontally", async ({ page }) => {
+    const hrefs = await page
+      .locator(".app-card")
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute("href")));
+
+    expect(hrefs.length).toBeGreaterThan(0);
+
+    for (const href of hrefs) {
+      if (!href) continue;
+      await page.goto(href);
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow, href).toBeLessThanOrEqual(0);
+    }
+  });
+});
+
 test.describe("portfolio", () => {
   test.skip("check all article links", async ({ page }) => {
     const links = await page.locator(".app-card").all();
