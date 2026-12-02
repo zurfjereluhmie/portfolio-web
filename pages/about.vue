@@ -30,8 +30,7 @@ useSeoMeta({
                 target="_blank"
                 aria-label="HEIG-VD Media Engineering"
               >
-                {{ t("about.mediaEngineering") }}</a
-              >{{ t("about.iStudy2") }}
+                {{ t("about.mediaEngineering") }}</a>{{ t("about.iStudy2") }}
             </p>
             <p>
               {{ t("about.trainedAs") }}
@@ -40,8 +39,9 @@ useSeoMeta({
                 href="https://www.ict-berufsbildung.ch/formation-initiale/apprentissages-ict/mediamaticienne-cfc"
                 target="_blank"
                 aria-label="Mediamatics Technician at ICT Berufsbildung"
-                >{{ t("about.mediamaticsTechnician") }}</a
-              >{{ t("about.mediamaticsTechnician2") }}
+                >{{ t("about.mediamaticsTechnician") }}</a>{{
+                t("about.mediamaticsTechnician2")
+              }}
             </p>
             <p>
               {{ t("about.loveAbout") }}
@@ -62,8 +62,7 @@ useSeoMeta({
                 href="https://www.linkedin.com/in/jeremie-zurfluh/"
                 target="_blank"
                 aria-label="LinkedIn"
-                >{{ t("about.linkedin") }}</a
-              >{{ t("about.connect2") }}
+                >{{ t("about.linkedin") }}</a>{{ t("about.connect2") }}
             </p>
           </div>
         </div>
