@@ -1,4 +1,4 @@
-import { readdirSync } from "fs";
+import { readdirSync, readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { test, expect } from "@playwright/test";
@@ -26,12 +26,18 @@ const STATIC_PAGES = [
   { path: "portfolio", route: "/portfolio" },
 ];
 
-/** Dynamically discovered from content/en/portfolio/ — picks up new items automatically. */
+/** Dynamically discovered from content/en/portfolio/ — picks up new published items automatically. */
 function getPortfolioSlugs(): string[] {
   const here = dirname(fileURLToPath(import.meta.url));
   const dir = join(here, "../content/en/portfolio");
   return readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
+    .filter(
+      (f) =>
+        !/^status:\s*["']?(draft|archived)/m.test(
+          readFileSync(join(dir, f), "utf8"),
+        ),
+    )
     .map((f) => f.replace(/\.md$/, ""));
 }
 

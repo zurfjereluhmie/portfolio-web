@@ -4,6 +4,7 @@ const { t } = useI18n();
 const { data } = await useAsyncData(`${i18n.locale.value}/portfolio`, () => {
   return queryCollection("content")
     .where("path", "LIKE", `%${i18n.locale.value}/portfolio%`)
+    .where("status", "=", "published")
     .order("date", "DESC")
     .all();
 });
