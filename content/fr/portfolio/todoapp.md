@@ -3,6 +3,7 @@ image: "portfolio/todoapp/ToDoApp-cover.png"
 title: "Application de gestion de tâches"
 description: "Projet de ToDo App, une application web de gestion de tâches avec authentification utilisateur."
 date: 2023-12-07
+status: "archived"
 gallery-slug: "todoapp"
 tags: "Full-stack"
 ---

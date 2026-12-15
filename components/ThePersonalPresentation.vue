@@ -13,6 +13,7 @@ const { data: projects } = await useAsyncData(
   () =>
     queryCollection("content")
       .where("path", "LIKE", `%${i18n.locale.value}/portfolio%`)
+      .where("status", "=", "published")
       .order("date", "DESC")
       .limit(PROJECTS_TO_SHOW)
       .all(),
