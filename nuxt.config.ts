@@ -79,6 +79,9 @@ export default defineNuxtConfig({
     enabled: true,
     identity: "Person",
   },
+  aiReady: {
+    enabled: false,
+  },
   linkChecker: {
     enabled: true,
     failOnError: false,
