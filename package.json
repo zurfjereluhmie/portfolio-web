@@ -51,6 +51,6 @@
     "typescript": "^6.0.3"
   },
   "optionalDependencies": {
-    "nuxt-og-image": "^6.8.0"
+    "nuxt-og-image": "^7.4.0"
   }
 }
