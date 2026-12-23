@@ -10,6 +10,14 @@ test("has title", async ({ page }) => {
   await expect(page).toHaveTitle("Portfolio | Jérémie Zurflüh");
 });
 
+test("archived projects are not listed", async ({ page }) => {
+  for (const url of ["/portfolio", "/fr/portfolio", "/", "/fr"]) {
+    await page.goto(url);
+    await expect(page.locator(".app-card").first()).toBeAttached();
+    await expect(page.locator('.app-card[href*="todoapp"]')).toHaveCount(0);
+  }
+});
+
 test("project cards render their images", async ({ page }) => {
   const images = page.locator(".app-card img");
   const count = await images.count();

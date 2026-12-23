@@ -37,6 +37,8 @@ export default defineNuxtConfig({
   content: {
     build: {
       markdown: {
+        // Code blocks have a dark background in both color modes
+        highlight: { theme: "github-dark" },
         toc: {
           searchDepth: 3,
           depth: 3,

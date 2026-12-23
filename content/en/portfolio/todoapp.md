@@ -3,6 +3,7 @@ image: "portfolio/todoapp/ToDoApp-cover.png"
 title: "Task Management Web Application"
 description: "Explore my ToDo App project, a task management web application with user authentication."
 date: 2023-12-07
+status: "archived"
 gallery-slug: "todoapp"
 tags: "Full-stack"
 ---

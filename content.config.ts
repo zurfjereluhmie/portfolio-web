@@ -7,6 +7,8 @@ export default defineContentConfig({
       source: "**/portfolio/**/*.md",
       schema: z.object({
         date: z.date(),
+        // Only "published" projects are listed on the site
+        status: z.enum(["published", "draft", "archived"]).default("published"),
       }),
     }),
     github: defineCollection({
