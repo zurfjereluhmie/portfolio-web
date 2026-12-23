@@ -18,11 +18,11 @@ tags: "Full-stack, Geospatial, Vue / Nuxt, TypeScript"
 
 **The Problem:** Official Swiss geodata is spread across several platforms, such as map.geo.admin.ch, geodienste.ch and geocat.ch. Users have to know where to look before they can start looking.
 
-**My contribution:** I have been an active contributor since April 2026, with more than 110 merged pull requests covering the interface, state sharing, data import, testing and observability.
+**My contribution:** As a full-stack engineer on the web portal, I work on features from the interface to the server and the end-to-end tests. The one I am most proud of is **state sharing**, which turns a complete map into a short link.
 
 ---
 
-> **Note:** SWISSGEO went live on 17 November 2026 as an **early-access version**. New tools are being [rolled out gradually](https://info.swissgeo.ch/en/geoplatform-outlook), so some of the work described below is already built but not yet enabled in production.
+> **Note:** SWISSGEO went live on 17 November 2026 as an **early-access version**. New tools are [rolled out gradually](https://info.swissgeo.ch/en/geoplatform-outlook), so some of the features described below are built but not yet enabled in production.
 
 ---
 
@@ -30,76 +30,92 @@ tags: "Full-stack, Geospatial, Vue / Nuxt, TypeScript"
 
 In Switzerland, maps are public infrastructure. People use them to plan a hike, check a building zone or assess a natural hazard. SWISSGEO is the result of a collaboration between the Confederation, the cantons and partner organisations, and its goal is simple: make all this data accessible in one place.
 
-I work on the **web portal**, the application that users see when they open [swissgeo.ch](https://www.swissgeo.ch/). It is developed in the open, under a BSD-3-Clause license, with some ten other contributors.
+I work on the **web portal**, the application that users see when they open [swissgeo.ch](https://www.swissgeo.ch/). It is developed in the open, under a BSD-3-Clause license.
 
 ::AppGallery{baseUrl="/img/portfolio/swissgeo" :imagesUrl='["dark.png"]' :imagesAlt='["SWISSGEO map viewer in dark mode, showing slope classes around Zermatt"]'}
 ::
 
-## What I worked on
+## Sharing a map is more than copying a URL
 
-### The landing page and the map interface
+Imagine you have spent ten minutes preparing a map: the right area, three layers in a specific order, one of them half transparent, a date in the past and a few drawings on top. You send the link to a colleague, and they should see **exactly the same map**.
 
-I built the landing page, from the hero with its search bar to the cards leading to the map, the catalogue and the information portal. A user can search for a place, a layer or even raw coordinates, and land directly at the right spot on the map.
+Putting all of this in the URL would make it endless. Instead, the portal saves the state of the map through a dedicated service and gets a short identifier back. The link only carries that identifier.
 
-::AppGallery{baseUrl="/img/portfolio/swissgeo" :imagesUrl='["home.png", "cards.png"]' :imagesAlt='["SWISSGEO landing page", "Cards and footer of the landing page"]'}
-::
+### From the interface to the API
 
-On the map itself, I worked on much of what surrounds it: the top bar, the toolbar on the right, the footer and the background selector. Each one was implemented from the Figma designs, then refined with the feedback of the UX team.
+I connected the portal to this service, from the share panel to the server routes of the Nuxt application:
 
-::AppGallery{baseUrl="/img/portfolio/swissgeo" :imagesUrl='["background.png"]' :imagesAlt='["Background selector with aerial imagery enabled"]'}
-::
+-   **Interface:** The link follows the map while the user is still working on it. Updates are grouped, and a request that has become outdated is cancelled, so an old response can never replace a newer link.
+-   **Server:** The browser never talks to the state service directly. The server routes sit in between and check every response before passing it on.
+-   **Contract:** The TypeScript types and the Zod validators are both generated from the OpenAPI schema of the service. There is no second definition to keep in sync by hand, and an unexpected response is stopped at the server instead of breaking the map.
+-   **End-to-end tests:** A test suite written in Python with Playwright creates a link, opens it and checks that the position and the layers are restored correctly.
 
-### Sharing a map
+### Who is allowed to edit?
 
-Sharing a map sounds like copying a URL. In practice, the link has to restore everything: the position, the layers, their order, their opacity and even the user's drawings.
+Drawings were the most interesting part, because they have an owner. The person who creates a drawing holds a secret key that allows them to modify it. If that key ends up in the shared link, everyone who receives it can edit the drawing.
 
-I implemented this state sharing between the portal and its backend service. The TypeScript types and the Zod validators are generated from the OpenAPI schema, so what comes back from the API is **validated at runtime** before it reaches the map. I also built the share interface and a first version of the **embedded view**, which lets anyone integrate a map into their own website.
+So the safe choice had to be the default one. The key is removed before the state is saved, unless the user explicitly decides to share the editing rights:
 
-Drawings need more care, as a link can give either read-only or edit access. If a drawing no longer exists, the others are still restored and the user is told which one is missing.
+```ts
+const stateToShare = drawingEditable
+  ? state
+  : withoutDrawingAdminId(state);
+```
 
-### Importing your own data
+The same care applies when the link is opened. The key is verified first, and if it is no longer valid, the drawing opens as read-only.
 
-I extended the import tool with GeoTIFF support, from a local file or a URL, and made it possible to bring in drawings from the previous map viewer.
+### When something is missing
 
-Accepting external files also means not trusting them. I added HTML sanitization with DOMPurify for external content, as well as file size limits, including a check _after_ decompression for KMZ archives.
+A link can be opened months later, when part of its content no longer exists. Showing an error page because of one deleted drawing would be frustrating, so everything that can be restored is restored, and the user is told which drawing could not be found.
 
-### Elevation profile
+One small decision I like: **the language is not part of the link**. If I prepare a map in French and send it to someone who works in German, they should see my map in their own language.
 
-I implemented the elevation profile package: a chart showing the altitude along a line, linked to the map. Hovering over the chart moves a marker to the matching position on the terrain.
+The same mechanism powers the **embedded view**, which lets anyone integrate their map into their own website.
 
-## Shipping safely
+## Never trust an imported file
 
-A public platform cannot wait for every feature to be finished, and it cannot expose half-finished ones either. To solve this, I created a **feature flag** composable that decides which tools are active in each environment. Developers can override a flag locally, and TypeScript derives every valid flag name from the configuration itself:
+SWISSGEO also lets users bring their own data and display it next to the official layers. I worked on the import of local files such as KML, GPX, GeoJSON or GeoTIFF, and on bringing in drawings from the previous map viewer.
+
+For a public platform, any external content is a potential risk:
+
+-   Files are checked before they are added. A broken or unsupported file shows a clear message and leaves the map untouched.
+-   Drawings can only be loaded from a list of approved domains.
+-   External HTML is sanitized with DOMPurify, and a lint rule now forbids displaying raw HTML by default. A future mistake is caught during development, not by a user.
+
+## Going live with unfinished features
+
+A public platform cannot wait for every feature to be finished, and it cannot expose half-finished ones either. To solve this, I created a **feature flag** composable that decides which tools are active in each environment, with a small panel for developers to switch them on and off locally.
+
+I also wanted a typo in a flag name to be impossible to miss, so TypeScript derives every valid name from the configuration itself:
 
 ```ts
 type FlagPaths<T> = {
-  [K in keyof T & string]: T[K] extends boolean ? K : `${K}.${FlagPaths<T[K]>}`;
+  [K in keyof T & string]: T[K] extends boolean
+    ? K
+    : `${K}.${FlagPaths<T[K]>}`;
 }[keyof T & string];
 
 isEnabled("tools.enableShare"); // ✅
 isEnabled("tools.enableShaer"); // ❌ does not compile
 ```
 
-This is why the portal could go live with its core features, while the next ones were still being worked on.
+Thanks to this, the portal could go live with its core features while the next ones were still being built in the same codebase. Together with a teammate, I also set up **OpenTelemetry** on the server, because once an application is public, you need to understand what is happening in production.
 
-### Quality you don't see
+## The first thing people see
 
-Some of my contributions are invisible to users, but they matter just as much to the team:
+I also built the landing page, based on the Figma designs. Its search bar accepts a place, a layer or even raw coordinates, and takes the user directly to the right spot on the map.
 
--   **Testing**: unit tests across the packages of the monorepo, with a first campaign that took the coverage of the map package from 14% to 59%, then mobile integration tests with Playwright.
--   **Observability**: server-side traces, metrics and logs with OpenTelemetry, set up with a colleague.
--   **Code consistency**: migration of the whole monorepo to a shared Prettier configuration, and stricter TypeScript lint rules.
+::AppGallery{baseUrl="/img/portfolio/swissgeo" :imagesUrl='["home.png", "cards.png"]' :imagesAlt='["SWISSGEO landing page", "Cards and footer of the landing page"]'}
+::
 
 ## Tech stack
 
--   [Nuxt](https://nuxt.com/) and [Vue.js](https://vuejs.org/) with TypeScript, Pinia and Nuxt UI.
--   [OpenLayers](https://openlayers.org/) and proj4 for the map and the Swiss coordinate systems.
--   [Tailwind CSS](https://tailwindcss.com/) for styling, in light and dark mode.
--   [Zod](https://zod.dev/) and Hey API for types and validators generated from OpenAPI.
--   [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/) for testing.
--   [Turborepo](https://turborepo.dev/) and pnpm for the monorepo.
+-   [Nuxt](https://nuxt.com/), [Vue.js](https://vuejs.org/) and TypeScript, for both the interface and the server routes.
+-   [OpenLayers](https://openlayers.org/) for the map.
+-   [Zod](https://zod.dev/) and [Hey API](https://heyapi.dev/) for the types and validators generated from OpenAPI.
+-   [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/) for unit, integration and end-to-end tests.
 -   [OpenTelemetry](https://opentelemetry.io/) for observability.
 
 ## What's next
 
-The launch is only a first milestone. Sharing, importing, drawing and the mobile version are on the official roadmap, and I am still contributing to the project. You can try the platform on [swissgeo.ch](https://www.swissgeo.ch/) or follow its development on [GitHub](https://github.com/swissgeo/web-portal).
+The launch is only a first milestone, and I am still contributing to the project. You can try the platform on [swissgeo.ch](https://www.swissgeo.ch/) or follow its development on [GitHub](https://github.com/swissgeo/web-portal).
